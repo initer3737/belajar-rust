@@ -1,3 +1,59 @@
+mod superTraido;
+mod traitdo;
+mod first;
+mod second;
+mod model;
+mod third;
+use superTraido::super_trait_test;
+use traitdo::{Person as TraidoPerson,trait_as_argument,trait_as_return_value};
+use first::{sayHello,hi as hi2module,hi as hiThird};
+// ? kalau mau ambils semua
+// use first::*;
+use first::sayHello as hello1;
+use second::sayHello as hello2;
+
+use traitdo::TraitCanSayHello;
+
+use crate::traitdo::TraitCanSayGoodBye;
+#[test]
+fn test_super_traido(){
+    super_trait_test();
+}
+
+#[test]
+fn test_return_traido(){
+    let minami=trait_as_return_value(String::from("minami"));
+    minami.sayGoodByeTo("budi");
+}
+
+#[test]
+fn testo_traido(){
+    let jaka_tingkir:TraidoPerson=TraidoPerson { 
+        firstname: String::from("jaka tingkir") 
+    };
+    let good_bye_to_vika=jaka_tingkir.sayGoodByeTo("vika");
+    println!("{}",good_bye_to_vika);
+    let hello_to_vika=jaka_tingkir.sayHelloTo("vika");
+    println!("{}",hello_to_vika);
+    let hello_world_trait=jaka_tingkir.hello_world();// ? asosiated fn
+    println!("{}",hello_world_trait);
+    trait_as_argument(&jaka_tingkir);    
+}
+#[test]
+fn test_module(){
+    let user=model::User{
+        first_name:String::from("upin"),
+    };
+    user.SayHi(String::from("jaka"));
+    hello1(String::from("jakadok"));
+    hello2(String::from("jakadok2"));
+    hiThird();
+}
+#[test]
+fn testing_sub_module(){
+    // ? nested sub module
+    first::second::thirdo::sayHello();
+}
 fn main() {
     println!("Hello, world!");
 }
@@ -393,6 +449,18 @@ fn print_struct_person(){
 }
 //struct  tuple
 struct geo(f64,f64);
+impl geo{
+    fn new(lang:f64,lat:f64)->geo{
+        return geo(lang,lat);//return tuple struct
+    }
+}
+//asosiatif fn mirip static method
+#[test]
+fn asosiatif_fn(){
+    let geopoint:geo=geo::new(10.0,10.0);
+    println!("{}",geopoint.0);
+    println!("{}",geopoint.1);
+}
 #[test]
 fn tupple_struct(){
     let geolocation:geo=geo(-64.000,23.000);
@@ -424,5 +492,174 @@ fn struct_method(){
     };
     joko.say_hello("eko");
 }
-//4:08)
+
+//type data enum untuk melabeli value
+// ? untuk membatasi kemungkinan value 
+enum gender{
+    male,
+    female
+}
+#[test]
+fn enum_testing(){
+    let _joko:gender=gender::male;
+}
+// ? enum bisa menyimpan data apa saja
+enum payment{
+    creditCard(String),// ? tupple
+    bankTransfer(String,String),
+    EWallet(String,String),
+}
+impl payment{
+    fn bayar(&self,name:&str){
+        // println!("saya {} ingin bayar via ",name);// ? data di enum tidak bisa diakses harus belajar patern matching
+        match self{
+            payment::bankTransfer(bank1,bank2 ) =>{
+                println!("transfering to bank from {} to {} ",bank1,bank2);
+            }
+            payment::creditCard(card)=>{
+                println!("pay credit card type {}",card);
+            }
+            payment::EWallet(wl1,wl2 )=>{
+                println!("paying e wallet from {} to {} name who pay {}",wl1,wl2,name);
+            }
+        }
+    }
+}
+#[test]
+fn test_payment(){
+    let _payment1:payment=payment::creditCard(String::from("bank12"));
+    let _payment2:payment=payment::bankTransfer(String::from("bank12"),String::from("bank 34"));
+    let payment3:payment=payment::EWallet(String::from("dana"),String::from("ovo"));
+    // ? matching
+    match payment3 { // ? patern matching
+        payment::creditCard(credit)=>{
+            println!("pay via credit {}",credit);
+        }
+        payment::bankTransfer(bca,bri)=>{// ? parameter
+            println!("pay via bank transfer from {} to {}",bca,bri);
+        }
+        // ? destructuring data
+        payment::EWallet(_,wallet)=>{
+            println!("pay via e wallet {}",wallet);
+        }
+    }
+}
+
+// ? patern matching untuk value
+#[test]
+fn test_matching_value(){
+    let name:&str="ekos";
+    match name{
+        "ekosa"=>{
+            println!("hello sacho");
+        }
+        // ? multiple matching
+        "eko"|"budi"=>{
+            println!("karyawan");
+        }
+        other=>{
+            println!("hello other");
+        }
+    }
+}
+#[test]
+fn range_patern(){
+    let value:u64=90;
+    match value {
+        // ? inclusive range pattern
+        75..=100=>{
+            println!("lulus");
+        }
+        25..=49=>{
+            println!("not bad");
+        }
+        other=>{
+            println!("dont know");
+
+        }
+    }
+}
+
+#[test]
+fn test_struct_pattern(){
+    let point =geo::new(10.0,10.0);
+    match point {
+        geo(0.0,lat)=>{
+            // ? kalau long itu 0.0
+            println!("long : {}",lat);
+        }
+        geo(long,0.0)=>{
+            // ? kalau lat itu 0.0
+            println!("long : {}",long);
+        }
+        geo(long,lat)=>{
+            println!("long : {} ,lat {}",long,lat);
+        }
+    }
+
+    let jono:Person=Person {
+        first_name:String::from("jono"),
+        middle_name:String::from("akbar"),
+        last_name:String::from("finall"),
+        age:23,
+    };
+    match jono{
+        Person { first_name, middle_name,..}=>{
+            println!("{} {}",first_name,middle_name);
+        }
+    }
+}
+#[test]
+fn test_ignoring(){
+    let point =geo::new(10.0,10.0);
+    match point {
+        geo(long,_)=>{
+            println!("long : {}",long);
+        }
+        
+    }
+
+    let value:u64=90;
+    match value {
+        // ? inclusive range pattern
+        75..=100=>{
+            println!("lulus");
+        }
+        25..=49=>{
+            println!("not bad");
+        }
+        _=>{
+            println!("ignoring value");
+
+        }
+    }
+}
+// ? match adalah expresiion operasi yang punya nilai kembalian // yang bisa menghasilkan value
+#[test]
+fn test_match_eksprresi(){
+    let value=9;
+    let result=match value{
+        1=>"satu",
+        _=>"invalid",
+    };
+}
+// ? type alias
+type Age=u8;
+type IdNumber=String;
+struct Customer{
+    id:IdNumber,
+    age:Age,
+    name:String
+} 
+type Pelanggan=Customer;
+#[test]
+fn typealias(){
+    let jaki=Pelanggan{
+        age:12,
+        id:String::from("id 990"),
+        name:String::from("jaki")
+    };
+    println!("my name is {}",jaki.name);
+}
+//4:58)
 // cargo test nama_fn -- --exact --nocapture 
