@@ -139,5 +139,3 @@ pub fn reference_as_argument(){
     Orang::say_hello(&person, "Budi");
 }
 
-// ? menit ke https://www.youtube.com/watch?v=FkASrE05VY4&t=14922s
-// ? menit ke  06:31

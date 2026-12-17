@@ -1,4 +1,6 @@
 mod superTraido;
+mod generic;
+mod overload;
 mod traitdo;
 mod first;
 mod second;
