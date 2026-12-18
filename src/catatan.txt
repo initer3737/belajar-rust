@@ -1,2 +1,24 @@
 // ? menit ke https://www.youtube.com/watch?v=FkASrE05VY4&t=14922s
-// ? menit ke  07:70
+// ? menit ke  09:03
+
+error handling ada di iterator.rs
+
+
+Ini kurang tepat: Di Rust, semua nilai punya ownership, baik di stack maupun di heap. Bedanya, tipe kecil yang implements Copy (seperti i32 atau array [i32; 3]) akan di-copy saat di-assign/di-pass, bukan karena "tidak punya ownership". Sedangkan String atau Vec<String> melakukan move (transfer ownership) karena mengelola buffer di heap.
+
+Karena HashSet memang tidak menjamin urutan (baik urutan input maupun urutan abjad).
+
+Cara kerjanya mirip seperti HashMap (bahkan di balik layar Rust memakai struktur hash table yang sama):
+
+Setiap nilai di-hash menjadi angka.
+
+Nilai tersebut ditempatkan ke bucket berdasarkan hasil hash tadi — bukan berdasarkan urutan abjad.
+
+Jadi saat di-loop dengan for value in set, urutannya bisa acak (dan bahkan bisa berubah antar run karena random seed hashing).
+
+Keunggulan utamanya bukan urutan, melainkan unik (otomatis buang duplikat) — "jaka" yang dimasukkan dua kali hanya akan tersimpan sekali — dan pencarian/penyisipan cepat.
+
+Kalau mau berurutan sesuai abjad, pakai apa?
+Gunakan BTreeSet dari std::collections:
+
+vec![] adalah macro yang bertugas untuk membuat nilai/isi sebuah Vector dengan cepat.

@@ -1,11 +1,17 @@
 mod superTraido;
 mod generic;
+mod iterator;
+mod collection;
 mod overload;
+mod lifetime;
 mod traitdo;
 mod first;
 mod second;
 mod model;
 mod third;
+use core::char::ToUppercase;
+use core::fmt::Formatter;
+
 use superTraido::super_trait_test;
 use traitdo::{Person as TraidoPerson,trait_as_argument,trait_as_return_value};
 use first::{sayHello,hi as hi2module,hi as hiThird};
@@ -663,5 +669,118 @@ fn typealias(){
     };
     println!("my name is {}",jaki.name);
 }
-//4:58)
+
+// ? option itu adalah enum
+fn double(value:Option<i32>)->Option<i32>{
+    match value{
+        None=>None,
+        Some(i)=>Some(i*2)
+    }
+}
+
+#[test]
+fn test_option(){
+    let result=double(Some(10));
+    println!("some {:?}",result);
+    let result=double(None);
+    println!("none {:?}",result);
+}
+
+#[test]
+fn test_string_manipulation(){
+    let s=String::from("jaka kendil kemuning");
+    println!("{}",s.to_uppercase());
+    println!("{}",s.to_lowercase());
+    println!("{}",s.len());
+    println!("{}",s.replace("jaka","budi"));
+    println!("{}",s.contains("kendil"));
+    println!("{}",s.starts_with("jaka"));
+    println!("{}",s.ends_with("kemuning"));
+    println!("{}",s.trim());
+    println!("{}",&s[0..3]);
+    println!("{:?}",s.get(0..3));
+}
+
+struct Category{
+    id:String,
+    name:String,
+}
+
+use std::fmt::{Debug};
+// ? agar bisa diprint oleh mode debug :?
+impl Debug for Category{
+    fn fmt(&self,f:&mut Formatter<'_>)->std::fmt::Result{
+        f.debug_struct("Category")
+        .field("id",&self.id)
+        .field("name",&self.name)
+        .finish()
+    }
+}
+
+#[test]
+fn test_format(){
+    let category=Category{
+        id:String::from("gadget"),
+        name:String::from("gadget"),
+
+    };
+    // ? agar bisa diprint oleh mode debug :?
+    println!("{:?}",category);
+}
+
+// ? closure
+fn print_with_filter(value:String,filter:fn(String)->String){
+    let res=filter(value);
+    println!("{}",res);
+}
+// ? closure dari fn or fn as closure
+fn toupper(val:String)->String{
+    val.to_uppercase()
+}
+
+// ? closure scope : jangan terlalu banyak nanti pusing
+#[test]
+fn test_closure_scope(){
+    let mut counter=0;
+    let mut increment=||{
+        counter+=1;
+        println!("increment!");
+    };
+
+    println!("counter {}",counter);
+}
+
+struct Counter{
+    counter:i32
+}
+impl Counter{
+    fn increment(&mut self){
+        self.counter+=1;
+        println!("increment!");
+    }
+}
+#[test]
+fn test_counter(){
+    let mut counter=Counter{counter:1};
+    counter.increment();
+    counter.increment();
+    counter.increment();
+    counter.increment();
+    println!("jumlah counter {}",counter.counter);
+}
+
+
+#[test]
+fn test_closure(){
+    let name=String::from("jakawi");
+    print_with_filter( name,toupper);
+    // let sum:fn(i32,i32)->i32=|val1:i32,val2:i32|->i32{
+    //     return val1+val2;
+    // };
+    // let res=sum(10,10);
+    // println!("{}",res)
+}
+
+
+
 // cargo test nama_fn -- --exact --nocapture 
